@@ -1,0 +1,35 @@
+# --------------------------
+# Stage 1: Builder
+# --------------------------
+FROM node:22-alpine AS builder
+
+# Install pnpm
+RUN corepack enable
+
+WORKDIR /app
+
+# Copy pnpm lockfile and manifest files
+COPY pnpm-lock.yaml package.json ./
+
+# Install only production deps
+RUN pnpm install --prod --frozen-lockfile
+
+# Copy the rest of the source
+COPY . .
+
+# Build your project
+RUN pnpm run build
+
+# --------------------------
+# Stage 2: Runner
+# --------------------------
+FROM node:22-alpine AS runner
+
+WORKDIR /app
+
+COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/node_modules ./node_modules
+COPY --from=builder /app/package.json ./
+
+EXPOSE 3000
+CMD ["pnpm", "start"]

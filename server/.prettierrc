@@ -1,0 +1,13 @@
+{
+  "singleQuote": true,
+  "bracketSpacing": true,
+  "overrides": [
+    {
+      "files": "*.ts",
+      "options": {
+        "bracketSpacing": false
+      }
+    }
+  ],
+  "trailingComma": "all",
+}
